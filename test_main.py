@@ -13,4 +13,9 @@ class TestDeck(unittest.TestCase):
                 build({"title":"Demo","sections":[{"title":"Scope","points":["A"]}]},p)
     def test_invalid(self):
         with self.assertRaises(ValueError): build({"title":"Demo","sections":[]}, "unused")
+    def test_notes(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "notes.pptx"
+            build({"title":"Demo","sections":[{"title":"Scope","points":["A"],"notes":"Speaker note"}]},p)
+            self.assertEqual(Presentation(p).slides[1].notes_slide.notes_text_frame.text,"Speaker note")
 if __name__=="__main__": unittest.main()
