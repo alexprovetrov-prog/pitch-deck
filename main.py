@@ -27,13 +27,19 @@ def build(data, dest):
         for i, line in enumerate(lines):
             box(.9, 1.9 + i * .9, 11.5, .8, "• " + str(line), 19, (225, 232, 238))
         box(.7, 7, 11.5, .35, footer, 11, (143, 200, 170))
+        return s
     slide(str(data["title"]), [str(data.get("subtitle", "Коммерческое предложение"))], "Черновик · Sales pitch")
     for section in data["sections"]:
         lines = section.get("points", [])
         if not isinstance(lines, list) or not lines:
             raise ValueError("Each section needs a nonempty points array")
+        notes = section.get("notes", "")
+        if not isinstance(notes, str):
+            raise ValueError("Section notes must be text")
         for i in range(0, len(lines), 5):
-            slide(str(section["title"]), lines[i:i+5], "Черновик · " + str(i // 5 + 1))
+            s = slide(str(section["title"]), lines[i:i+5], "Черновик · " + str(i // 5 + 1))
+            if notes:
+                s.notes_slide.notes_text_frame.text = notes
     with open(dest, "xb") as f:
         prs.save(f)
     return len(prs.slides)
